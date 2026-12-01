@@ -16,7 +16,7 @@ function Website() {
     const handleNavigation = () => {
       setPage(
         window.location.hash === '#products-page' ? 'products' :
-        window.location.hash === '#account' ? 'account' : 'home'
+        window.location.hash.startsWith('#account') ? 'account' : 'home'
       );
     };
     window.addEventListener('hashchange', handleNavigation);
