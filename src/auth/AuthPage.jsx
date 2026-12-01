@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck, Building2, UserRound } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from './AuthContext';
@@ -13,7 +13,33 @@ export default function AuthPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [newPassword, setNewPassword] = useState('');
+  const [pendingDealers, setPendingDealers] = useState([]);
+  const [reviewBusy, setReviewBusy] = useState('');
   const recoveryMode = window.location.hash.includes('type=recovery');
+
+  useEffect(() => {
+    if (profile?.role !== 'admin') return;
+    supabase.from('profiles').select('id, full_name, company_name, phone, created_at')
+      .eq('role', 'dealer').eq('approval_status', 'pending')
+      .order('created_at', { ascending: true })
+      .then(({ data, error: queryError }) => {
+        if (queryError) setError(queryError.message);
+        else setPendingDealers(data || []);
+      });
+  }, [profile?.role]);
+
+  async function reviewDealer(id, approve) {
+    setReviewBusy(id); setError(''); setMessage('');
+    const { error: rpcError } = await supabase.rpc('set_dealer_approval', {
+      target_user_id: id, approve
+    });
+    if (rpcError) setError(rpcError.message);
+    else {
+      setPendingDealers((rows) => rows.filter((row) => row.id !== id));
+      setMessage(approve ? 'Dealer approved.' : 'Dealer rejected.');
+    }
+    setReviewBusy('');
+  }
 
   const update = (event) => setForm((old) => ({ ...old, [event.target.name]: event.target.value }));
 
@@ -81,6 +107,7 @@ export default function AuthPage() {
         {profile.company_name && <div><span>Company</span><strong>{profile.company_name}</strong></div>}
       </div>}
       {pending && <p className="auth-notice">Your dealer application is awaiting administrator approval. Dealer-only features stay locked until approval.</p>}
+      {profile?.role === 'admin' && <section className="dealer-review"><h2>Dealer applications</h2>{pendingDealers.length === 0 ? <p>No pending dealer applications.</p> : pendingDealers.map((dealer) => <article key={dealer.id}><div><strong>{dealer.full_name || 'Dealer applicant'}</strong><span>{dealer.company_name || 'Company not supplied'}</span><small>{dealer.phone}</small></div><div className="dealer-actions"><button disabled={reviewBusy === dealer.id} onClick={() => reviewDealer(dealer.id, true)}>Approve</button><button disabled={reviewBusy === dealer.id} onClick={() => reviewDealer(dealer.id, false)}>Reject</button></div></article>)}</section>}
       {rejected && <p className="auth-error">Your dealer application was not approved. Please contact Amar Industries.</p>}
       {message && <p className="auth-success">{message}</p>}
       <button className="auth-primary" onClick={() => signOut()}>Sign out</button>
