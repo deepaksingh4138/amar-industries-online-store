@@ -210,7 +210,7 @@ export default function ProductsPage() {
         <nav>
           <a href="/amar-industries-online-store/">Home</a>
           <a className="active" href="#products-page">Products</a>
-          <a href="mailto:sales@amarindustries.co">Wholesale</a>
+          <a href="mailto:sales@amarindustries.co">Wholesale</a>\n          <a href="#account">Account / Login</a>
           <a
             href="https://wa.me/919871510844?text=Hello%20Amar%20Industries%2C%20I%20would%20like%20to%20enquire."
             target="_blank"
