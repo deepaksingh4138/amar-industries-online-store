@@ -9,7 +9,7 @@ import './styles.css';
 function Website() {
   const [page, setPage] = useState(
     window.location.hash === '#products-page' ? 'products' :
-    window.location.hash === '#account' ? 'account' : 'home'
+    window.location.hash.startsWith('#account') ? 'account' : 'home'
   );
 
   useEffect(() => {
