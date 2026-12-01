@@ -54,7 +54,7 @@ export default function AuthPage() {
         window.history.replaceState(null, '', window.location.pathname + '#account');
       } else if (mode === 'reset') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(form.email, {
-          redirectTo: window.location.origin + window.location.pathname + '#account'
+          redirectTo: window.location.origin + window.location.pathname + '#account?type=recovery'
         });
         if (authError) throw authError;
         setMessage('If an account exists for that email, a password reset link has been sent.');
